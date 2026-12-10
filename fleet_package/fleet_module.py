@@ -42,3 +42,16 @@ def get_top_vehicle_counts_by_euro_limit(vehicle_type, max_euro_standard,n):
     for count, area, category, euro in records[:n]:
         print(f"There are {count} {vehicle_type} vehicles in {area}"
               f"(category: {category}, Euro std: EURO {euro}).")
+
+def get_vehicle_types():
+    """Return the list of vehicle types available in the data set."""
+    return list(vehicles.keys())
+
+def get_euro_standards():
+    """Return the sorted list of all euro standards available in the data set."""
+    euro_standards=set()
+    for areas in vehicles.values():
+        for categories in areas.values():
+            for euro_counts in categories.values():
+                euro_standards.update(euro_counts.keys())
+    return sorted(euro_standards)
