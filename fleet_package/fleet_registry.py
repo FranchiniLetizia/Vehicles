@@ -72,7 +72,7 @@ class FleetRegistry:
 
                 header= [column.strip() for column in next(reader)]
 
-                euro_columns=[i for i, column in enumerate(header) if column.startswith("EURO")]
+                euro_columns=[i for i, column in enumerate(header) if column.startswith("EURO ")]
 
                 for row in reader:
                     area = row[0].strip()
@@ -81,7 +81,40 @@ class FleetRegistry:
                         value=row[i].strip()
                         if value=="":
                             continue
-                        euro_standard = header[i].replace("EURO", "")
+                        euro_standard = header[i].replace("EURO ", "")
                         vehicle = vehicle_class(area, euro_standard, int(value), category)
                         registry.add_vehicle(vehicle)
         return registry
+
+    def _is_type(self, vehicle, vehicle_type):
+        """True if vehicle is of the given type ('moto' or 'bus')."""
+        return type(vehicle).__name__.lower() == vehicle_type
+
+    def get_valid_euros(self,vehicle_type):
+        """Return the sorted list of Euro standards available for a vehicle type."""
+        euros=set()
+        for vehicle in self.vehicles:
+            if self._is_type(vehicle, vehicle_type):
+                euros.add(vehicle.get_euro_standard())
+        return sorted(euros)
+
+    def validate_euro(self,vehicle_type, euro_str):
+        """True if euro_str is a valid Euro standard for the vehicle type."""
+        return euro_str in self.get_valid_euros(vehicle_type)
+
+    def get_top_vehicle_counts_by_euro_limit(self, vehicle_type, top_n, max_euro_standard):
+        """Return the top_n vehicles of a type with Euro standard up to max_euro_standard."""
+        valid_euros = self.get_valid_euros(vehicle_type)
+        max_index = valid_euros.index(max_euro_standard)
+        filtered = []
+        for vehicle in self.vehicles:
+            if not self._is_type(vehicle, vehicle_type):
+                continue
+            euro_index = valid_euros.index(vehicle.get_euro_standard())
+            if euro_index <= max_index:
+                filtered.append(vehicle)
+
+        filtered.sort(key=lambda vehicle: vehicle.get_count(), reverse=True)
+        return filtered[:top_n]
+
+    
